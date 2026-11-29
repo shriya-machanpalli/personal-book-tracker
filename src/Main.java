@@ -24,6 +24,9 @@ public class Main {
                 case 2:
                     printBookList(books);
                     break;
+                case 3:
+                    removeBook();
+                    break;
                 case 0:
                     running = false;
                     break;
@@ -39,6 +42,7 @@ public class Main {
         System.out.println("----- Menu -----");
         System.out.println("1. Add a book");
         System.out.println("2. View all books");
+        System.out.println("3. Remove a book");
         System.out.println("0. Exit");
     }
 
@@ -76,5 +80,32 @@ public class Main {
     private static String readText(String prompt) {
         System.out.print(prompt);
         return scanner.nextLine().trim();
+    }
+
+    /**
+     * Shows the list and returns the book the user picks, or null if they cancel.
+     * Picking by number is easier than typing a long title exactly right.
+     */
+    private static Book chooseBook(String action) {
+        if (books.isEmpty()) {
+            System.out.println("Your list is empty. Add a book first.");
+            return null;
+        }
+        printBookList(books);
+        int number = readInt("Which book do you want to " + action + "? (0 to cancel): ", 0, books.size());
+        if (number == 0) {
+            return null;
+        }
+        // The list on screen starts at 1, but ArrayList positions start at 0.
+        return books.get(number - 1);
+    }
+
+    private static void removeBook() {
+        Book book = chooseBook("remove");
+        if (book == null) {
+            return;
+        }
+        books.remove(book);
+        System.out.println("Removed \"" + book.getTitle() + "\".");
     }
 }
