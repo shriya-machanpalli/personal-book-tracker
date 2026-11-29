@@ -33,6 +33,9 @@ public class Main {
                 case 5:
                     updateStatus();
                     break;
+                case 6:
+                    rateBook();
+                    break;
                 case 0:
                     running = false;
                     break;
@@ -51,6 +54,7 @@ public class Main {
         System.out.println("3. Remove a book");
         System.out.println("4. Edit a book's title or author");
         System.out.println("5. Update reading status");
+        System.out.println("6. Rate a finished book");
         System.out.println("0. Exit");
     }
 
@@ -150,5 +154,18 @@ public class Main {
         }
         book.setStatus(chooseStatus());
         System.out.println("Updated: " + book);
+    }
+
+    private static void rateBook() {
+        Book book = chooseBook("rate");
+        if (book == null) {
+            return;
+        }
+        if (book.getStatus() != ReadingStatus.FINISHED) {
+            System.out.println("You can only rate books you've finished. Mark it as Finished first.");
+            return;
+        }
+        book.setRating(readInt("Rating (1-5): ", 1, 5));
+        System.out.println("Rated: " + book);
     }
 }
