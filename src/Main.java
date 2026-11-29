@@ -65,13 +65,37 @@ public class Main {
     }
 
     private static void addBook() {
-        String title = readText("Title: ");
-        String author = readText("Author: ");
+        String title = readRequiredText("Title: ");
+        String author = readRequiredText("Author: ");
+        if (findBook(title, author) != null) {
+            System.out.println("That book is already in your list.");
+            return;
+        }
         // New books always start on the Want to Read shelf; the user can
         // change the status afterwards with "Update reading status".
         Book book = new Book(title, author, ReadingStatus.WANT_TO_READ, 0);
         books.add(book);
         System.out.println("Added: " + book);
+    }
+
+    /** Ignores capital letters so "dune" and "Dune" count as the same book. */
+    private static Book findBook(String title, String author) {
+        for (Book book : books) {
+            if (book.getTitle().equalsIgnoreCase(title) && book.getAuthor().equalsIgnoreCase(author)) {
+                return book;
+            }
+        }
+        return null;
+    }
+
+    /** Ignores capital letters so "dune" and "Dune" count as the same book. */
+    private static Book findBook(String title, String author) {
+        for (Book book : books) {
+            if (book.getTitle().equalsIgnoreCase(title) && book.getAuthor().equalsIgnoreCase(author)) {
+                return book;
+            }
+        }
+        return null;
     }
 
     private static void printBookList(ArrayList<Book> list) {
@@ -84,20 +108,51 @@ public class Main {
         }
     }
 
+    /**
+     * Keeps asking until the user types a whole number between min and max.
+     * I read the whole line and convert it myself instead of using
+     * scanner.nextInt(), because nextInt() leaves the Enter key behind and
+     * makes the next text prompt get skipped.
+     */
     private static int readInt(String prompt, int min, int max) {
         while (true) {
             System.out.print(prompt);
-            int value = Integer.parseInt(scanner.nextLine().trim());
-            if (value >= min && value <= max) {
-                return value;
+            String input = scanner.nextLine().trim();
+            try {
+                int value = Integer.parseInt(input);
+                if (value >= min && value <= max) {
+                    return value;
+                }
+                System.out.println("Please enter a number from " + min + " to " + max + ".");
+            } catch (NumberFormatException e) {
+                System.out.println("\"" + input + "\" isn't a number. Please try again.");
             }
-            System.out.println("Please enter a number from " + min + " to " + max + ".");
         }
     }
 
+    /**
+     * Commas aren't allowed because the CSV file uses commas to separate
+     * columns. Blocking them was simpler than adding quote handling to the file.
+     */
     private static String readText(String prompt) {
-        System.out.print(prompt);
-        return scanner.nextLine().trim();
+        while (true) {
+            System.out.print(prompt);
+            String input = scanner.nextLine().trim();
+            if (!input.contains(",")) {
+                return input;
+            }
+            System.out.println("Please don't use commas.");
+        }
+    }
+
+    private static String readRequiredText(String prompt) {
+        while (true) {
+            String input = readText(prompt);
+            if (!input.isEmpty()) {
+                return input;
+            }
+            System.out.println("This can't be empty.");
+        }
     }
 
     /**
