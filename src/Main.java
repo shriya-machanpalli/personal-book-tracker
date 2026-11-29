@@ -27,6 +27,12 @@ public class Main {
                 case 3:
                     removeBook();
                     break;
+                case 4:
+                    editBook();
+                    break;
+                case 5:
+                    updateStatus();
+                    break;
                 case 0:
                     running = false;
                     break;
@@ -43,6 +49,8 @@ public class Main {
         System.out.println("1. Add a book");
         System.out.println("2. View all books");
         System.out.println("3. Remove a book");
+        System.out.println("4. Edit a book's title or author");
+        System.out.println("5. Update reading status");
         System.out.println("0. Exit");
     }
 
@@ -107,5 +115,40 @@ public class Main {
         }
         books.remove(book);
         System.out.println("Removed \"" + book.getTitle() + "\".");
+    }
+
+    private static void editBook() {
+        Book book = chooseBook("edit");
+        if (book == null) {
+            return;
+        }
+        System.out.println("Press Enter to keep the current value.");
+        String title = readText("Title [" + book.getTitle() + "]: ");
+        if (!title.isEmpty()) {
+            book.setTitle(title);
+        }
+        String author = readText("Author [" + book.getAuthor() + "]: ");
+        if (!author.isEmpty()) {
+            book.setAuthor(author);
+        }
+        System.out.println("Updated: " + book);
+    }
+
+    private static ReadingStatus chooseStatus() {
+        ReadingStatus[] options = ReadingStatus.values();
+        for (int i = 0; i < options.length; i++) {
+            System.out.println("  " + (i + 1) + ". " + options[i].getLabel());
+        }
+        int choice = readInt("New status: ", 1, options.length);
+        return options[choice - 1];
+    }
+
+    private static void updateStatus() {
+        Book book = chooseBook("update");
+        if (book == null) {
+            return;
+        }
+        book.setStatus(chooseStatus());
+        System.out.println("Updated: " + book);
     }
 }
