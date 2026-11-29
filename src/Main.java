@@ -7,9 +7,12 @@ import java.util.Scanner;
 public class Main {
     private static ArrayList<Book> books = new ArrayList<>();
     private static Scanner scanner = new Scanner(System.in);
+    private static final String DATA_FILE = "data/books.csv";
 
     public static void main(String[] args) {
         System.out.println("=== Personal Book Tracker ===");
+        books = BookStorage.load(DATA_FILE);
+        System.out.println("Loaded " + books.size() + " book(s).");
 
         boolean running = true;
         while (running) {
@@ -42,6 +45,9 @@ public class Main {
                 default:
                     System.out.println("That isn't an option.");
             }
+            // Saving after every action (not just on exit) means nothing is
+            // lost if the program is closed suddenly.
+            BookStorage.save(DATA_FILE, books);
         }
         System.out.println("Goodbye, happy reading!");
     }
