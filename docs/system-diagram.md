@@ -1,0 +1,1 @@
+![System diagram](system-diagram.png)
