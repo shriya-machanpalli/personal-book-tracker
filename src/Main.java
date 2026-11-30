@@ -39,6 +39,9 @@ public class Main {
                 case 6:
                     rateBook();
                     break;
+                case 7:
+                    searchBooks();
+                    break;
                 case 0:
                     running = false;
                     break;
@@ -61,6 +64,7 @@ public class Main {
         System.out.println("4. Edit a book's title or author");
         System.out.println("5. Update reading status");
         System.out.println("6. Rate a finished book");
+        System.out.println("7. Search by title or author");
         System.out.println("0. Exit");
     }
 
@@ -76,16 +80,6 @@ public class Main {
         Book book = new Book(title, author, ReadingStatus.WANT_TO_READ, 0);
         books.add(book);
         System.out.println("Added: " + book);
-    }
-
-    /** Ignores capital letters so "dune" and "Dune" count as the same book. */
-    private static Book findBook(String title, String author) {
-        for (Book book : books) {
-            if (book.getTitle().equalsIgnoreCase(title) && book.getAuthor().equalsIgnoreCase(author)) {
-                return book;
-            }
-        }
-        return null;
     }
 
     /** Ignores capital letters so "dune" and "Dune" count as the same book. */
@@ -228,5 +222,19 @@ public class Main {
         }
         book.setRating(readInt("Rating (1-5): ", 1, 5));
         System.out.println("Rated: " + book);
+    }
+
+    /** Finds books whose title or author contains the search words, ignoring capitals. */
+    private static void searchBooks() {
+        String query = readRequiredText("Search for: ").toLowerCase();
+        ArrayList<Book> results = new ArrayList<>();
+        for (Book book : books) {
+            if (book.getTitle().toLowerCase().contains(query)
+                    || book.getAuthor().toLowerCase().contains(query)) {
+                results.add(book);
+            }
+        }
+        System.out.println("Found " + results.size() + " book(s):");
+        printBookList(results);
     }
 }
